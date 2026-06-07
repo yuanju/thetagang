@@ -8,6 +8,9 @@ def redgreen(value: Union[int, float]) -> str:
 
 
 def dfmt(amount: Optional[Union[int, str, float]], precision: int = 2) -> str:
+    '''
+    in str float 按数字格式化输出
+    '''
     if amount is not None:
         amount = float(amount)
         rg = redgreen(amount)
@@ -16,6 +19,9 @@ def dfmt(amount: Optional[Union[int, str, float]], precision: int = 2) -> str:
 
 
 def pfmt(amount: Union[str, float, None], precision: int = 2) -> str:
+    '''
+    str float 按数字按百分比输出
+    '''
     if amount is None:
         return ""
     amount = float(amount) * 100.0
@@ -24,6 +30,9 @@ def pfmt(amount: Union[str, float, None], precision: int = 2) -> str:
 
 
 def ffmt(amount: Optional[float], precision: int = 2) -> str:
+    '''
+    浮点型格式化输出
+    '''
     if amount is not None:
         amount = float(amount)
         rg = redgreen(amount)
@@ -32,6 +41,9 @@ def ffmt(amount: Optional[float], precision: int = 2) -> str:
 
 
 def ifmt(amount: Optional[int]) -> str:
+    '''
+    整形格式化输出
+    '''
     if amount is not None:
         amount = int(amount)
         rg = redgreen(amount)
@@ -40,6 +52,9 @@ def ifmt(amount: Optional[int]) -> str:
 
 
 def to_camel_case(snake_str: str) -> str:
+    '''
+    snake转camel
+    '''
     components = snake_str.split("_")
     # We capitalize the first letter of each component except the first one
     # with the 'title' method and join them together.

@@ -101,7 +101,7 @@ def display_order_result(trade: Trade):
 @click.option(
     "--quantity",
     required=True,
-    type=int,
+    type=float,
     help="交易数量",
 )
 @click.option(

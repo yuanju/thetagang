@@ -91,7 +91,7 @@ class PortfolioManager:
     @staticmethod
     def get_close_price(ticker: Ticker) -> float:
         """Get the close price from ticker, falling back to market price if close is NaN.
-
+            攻取标的收盘价，如果没有收盘价，就取当前市场价
         This handles the ib_async v2.0.1 change where ticker.close defaults to NaN.
         """
         return ticker.close if not util.isNan(ticker.close) else ticker.marketPrice()
@@ -520,7 +520,7 @@ class PortfolioManager:
             "NetLiquidation": "净资产 (NetLiquidation)",
             "TotalCashValue": "现金价值 (TotalCashValue)",
             "BuyingPower": "购买力 (BuyingPower)",
-            "ExcessLiquidity": "超额流动性 (ExcessLiquidity)",
+            "ExcessLiquidity": "剩余流动性 (ExcessLiquidity)",
             "Cushion": "缓冲 (Cushion)",
             "InitMarginReq": "初始保证金 (InitMarginReq)",
             "MaintMarginReq": "维持保证金 (MaintMarginReq)",
@@ -870,7 +870,7 @@ class PortfolioManager:
                         "Run completed with non-working incomplete orders at broker: "
                         f"{unexpected_orders}"
                     )
-
+            # Cya = See ya = See you
             log.info("ThetaGang is done, shutting down! Cya next time. :sparkles:")
         except:
             had_error = True
@@ -883,18 +883,18 @@ class PortfolioManager:
                     self.data_store.record_event("run_end", {"success": not had_error})
                 self.completion_future.set_result(True)
                 return
-
-            console.print(f"[bold green]订单状态监控中 (按 Ctrl+C 退出)...[/bold green]\n")
-            # 等待中断信号
-            shutdown_event = asyncio.Event()
-            def shutdown_handler():
-                console.print("\n[bold yellow]收到退出信号，正在关闭...[/bold yellow]")
-                shutdown_event.set()
-            loop = asyncio.get_running_loop()
-            loop.add_signal_handler(signal.SIGINT, shutdown_handler)
-            loop.add_signal_handler(signal.SIGTERM, shutdown_handler)
-            await shutdown_event.wait()
             self.completion_future.set_result(True)
+            # console.print(f"[bold green]订单状态监控中 (按 Ctrl+C 退出)...[/bold green]\n")
+            # # 等待中断信号
+            # shutdown_event = asyncio.Event()
+            # def shutdown_handler():
+            #     console.print("\n[bold yellow]收到退出信号，正在关闭...[/bold yellow]")
+            #     shutdown_event.set()
+            # loop = asyncio.get_running_loop()
+            # loop.add_signal_handler(signal.SIGINT, shutdown_handler)
+            # loop.add_signal_handler(signal.SIGTERM, shutdown_handler)
+            # await shutdown_event.wait()
+            # self.completion_future.set_result(True)
 
     async def showPortfolio(self):
         # print(Pretty(self.ibkr.ib.wrapper, expand_all=True, indent_guides=True, max_length=5))
@@ -1163,7 +1163,7 @@ class PortfolioManager:
             self.config.runtime.orders.price_update_delay[0],
             self.config.runtime.orders.price_update_delay[1],
         )
-
+        log.notice(f'延迟{delay}秒检查订单是否完成！')
         await self.ibkr.wait_for_orders_complete(self.trades.records(), delay)
 
         unfilled = [
@@ -1271,6 +1271,10 @@ class PortfolioManager:
     async def get_write_threshold(
         self, ticker: Ticker, right: str
     ) -> tuple[float, float]:
+        '''
+            获取卖期权的阈值
+            返回一个元组，元组中第一个元素是最小波动值，第二个元素是当前波动值
+        '''
         assert ticker.contract is not None
         close_price = self.get_close_price(ticker)
         absolute_daily_change = math.fabs(ticker.marketPrice() - close_price)

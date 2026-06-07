@@ -11,10 +11,10 @@ from rich.table import Table
 console = Console()
 
 
-async def connect_ibkr(client_id: int = 1, port: int = 7497) -> IB:
+async def connect_ibkr(client_id: int = 1, port: int = 7497, account: str | None = None) -> IB:
     """连接到 IBKR TWS/IBGW"""
     ib = IB()
-    await ib.connectAsync("127.0.0.1", port, clientId=client_id)
+    await ib.connectAsync("127.0.0.1", port, clientId=client_id, account=account)
     return ib
 
 
@@ -27,6 +27,8 @@ async def place_option_order(
     action: str,
     quantity: int,
     exchange: str = "SMART",
+    account: str = "U15981136",
+    limit_price: float | None = None,
 ) -> Trade:
     """
     下期权订单
@@ -40,6 +42,7 @@ async def place_option_order(
         action: 交易动作 ("BUY" or "SELL")
         quantity: 交易数量
         exchange: 交易所 (default: "SMART")
+        limit_price: 限价 (None 表示市价单)
 
     Returns:
         Trade 对象
@@ -62,12 +65,22 @@ async def place_option_order(
 
     console.print(f"[cyan]合约信息:[/cyan] {qualified_contract.localSymbol}")
 
-    # 创建市价单
-    order = Order(
-        action=action,
-        totalQuantity=quantity,
-        orderType="MKT",
-    )
+    # 创建订单
+    if limit_price is not None:
+        order = Order(
+            action=action,
+            totalQuantity=quantity,
+            orderType="LMT",
+            lmtPrice=limit_price,
+            account=account
+        )
+    else:
+        order = Order(
+            action=action,
+            totalQuantity=quantity,
+            orderType="MKT",
+            account=account
+        )
 
     # 下单
     trade = ib.placeOrder(qualified_contract, order)
@@ -156,6 +169,12 @@ def display_order_result(trade: Trade):
     help="交易所 (default: SMART)",
 )
 @click.option(
+    "--limit-price",
+    default=None,
+    type=float,
+    help="限价 (不设置则使用市价单)",
+)
+@click.option(
     "--client-id",
     default=1,
     type=int,
@@ -166,6 +185,12 @@ def display_order_result(trade: Trade):
     default=7496,
     type=int,
     help="TWS/IBGW 端口 (default: 7497 for TWS, 4002 for IBGW paper)",
+)
+@click.option(
+    "--account",
+    default='U15981136',
+    type=str,
+    help="账户 ID (e.g., U15981136)",
 )
 @click.option(
     "--wait/--no-wait",
@@ -180,17 +205,19 @@ def main(
     action: str,
     quantity: int,
     exchange: str,
+    limit_price: float | None,
     client_id: int,
     port: int,
+    account: str | None,
     wait: bool,
 ):
     """
     期权买卖脚本
 
-    使用市场价直接下单买卖期权。
+    使用市场价或限价直接下单买卖期权。
 
     示例:
-        python buy_option.py --symbol AAPL --expiry 20240920 --strike 150 --right C --action BUY --quantity 1
+        python buy_option.py --symbol PDD --expiry 20260522 --strike 103 --right C --action SELL --quantity 1 --limit-price 4.8 --account U15981136
     """
     # 标准化 right 参数
     right = right.upper()[0]  # C or P
@@ -201,7 +228,7 @@ def main(
     async def run():
         try:
             console.print(f"[bold blue]连接到 IBKR...[/bold blue]")
-            ib = await connect_ibkr(client_id, port)
+            ib = await connect_ibkr(client_id, port, account)
             console.print(f"[bold green]已连接![/bold green]")
 
             console.print(
@@ -217,6 +244,8 @@ def main(
                 action=action,
                 quantity=quantity,
                 exchange=exchange,
+                account=account,
+                limit_price=limit_price,
             )
 
             display_order_result(trade)

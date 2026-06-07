@@ -1,4 +1,5 @@
 import asyncio
+import sys
 from asyncio import Future
 from typing import List, Tuple
 
@@ -54,6 +55,8 @@ async def get_position(ib: IB):
     ibkr.set_market_data_type(1)
 
     account_summary = await ibkr.account_summary(account_number)
+    rich_print(account_summary)
+    sys.exit(0);
     account_summary = account_summary_to_dict(account_summary)
 
     if "NetLiquidation" not in account_summary:

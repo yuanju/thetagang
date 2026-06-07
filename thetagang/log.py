@@ -49,6 +49,9 @@ def print(content: Union[Panel, Table]) -> None:
 
 
 async def track_async(tasks: List[Coroutine[Any, Any, T]], description: str) -> List[T]:
+    '''
+    异步任务进度条进度
+    '''
     results = []
     total_tasks = len(tasks)
 

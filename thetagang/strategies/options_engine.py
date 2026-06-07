@@ -1144,11 +1144,16 @@ class OptionsStrategyEngine:
                     price = self.order_ops.round_vix_price(price)
 
                 qty = abs(position.position)
+                # 如果是关闭仓位操作，成交策略是尽快成交
                 order = self.order_ops.create_limit_order(
                     action="BUY" if is_short else "SELL",
                     quantity=qty,
                     limit_price=price,
                     transmit=True,
+                    algo_strategy='Adaptive',
+                    algo_params=self.order_ops.algo_params_from([
+                        ["adaptivePriority", "Urgent"]
+                    ])
                 )
                 self.order_ops.enqueue_order(ticker.contract, order)
             except RuntimeError:

@@ -21,6 +21,7 @@ def resolve_symbol_configs(config: Any, *, context: str) -> Dict[str, Any]:
     )
 
 
+# frozen=True 将这个数据类的实例变为不可变（immutable）对象
 @dataclass(frozen=True)
 class OptionsRuntimeServiceAdapter:
     get_symbols_fn: Callable[[], List[str]]

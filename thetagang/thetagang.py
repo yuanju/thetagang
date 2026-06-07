@@ -3,6 +3,7 @@ import json
 import signal
 import sys
 from asyncio import Future
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Awaitable, Optional, Protocol, cast
 
@@ -86,6 +87,8 @@ def start(
     run_stage_flags = stage_enabled_map(config)
     run_stage_order = enabled_stage_ids_from_run(config.run)
 
+    console.print('-'*100)
+    console.print(datetime.now())
 
     # 表格1: run_stage_flags (字典)
     flags_table = Table(title="Stage Flags", show_edge=True, show_lines=True)

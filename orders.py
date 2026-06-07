@@ -33,8 +33,8 @@ async def get_executions(ib: IB, days: int = 7) -> list:
     start_time = datetime.now() - timedelta(days=days)
 
     # 创建过滤条件
-    exec_filter = ExecutionFilter(time=start_time.strftime("%Y%m%d %H:%M:%S"))
-
+    exec_filter = ExecutionFilter(time=start_time.strftime("%Y%m%d-%H:%M:%S"))
+    console.log(exec_filter)
     # 获取成交记录
     fills = await ib.reqExecutionsAsync(exec_filter)
     return fills
@@ -322,6 +322,7 @@ def main(
             if trades:
                 # console.print("[bold]=== 最近成交订单 ===[/bold]")
                 recent_trades = await get_trades(ib)
+                print(recent_trades)
                 display_trades(recent_trades)
 
             # 显示当前挂单
@@ -330,7 +331,7 @@ def main(
                 open_orders = await get_open_orders(ib)
                 display_orders(open_orders, "当前挂单 Open Orders")
                 complete_orders = await get_complete_orders(ib)
-                console.log(complete_orders)
+                # console.log(complete_orders)
                 if(len(complete_orders) > 0):
                     rich_print_pretty(complete_orders[0])
                 # console.print(markdown_orders(complete_orders, '已提交订单'))
